@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAJE Atende - Especialista em Pisos e Revestimentos</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --success: #15803d;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { background: var(--primary); color: white; padding: 20px; border-radius: 12px; margin-bottom: 24px; text-align: center; }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { font-size: 0.95rem; opacity: 0.9; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+    h2 { font-size: 1.2rem; color: var(--primary); margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+    input, select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn { display: inline-block; width: 100%; min-height: 48px; background: var(--secondary); color: white; font-weight: bold; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; text-align: center; line-height: 48px; text-decoration: none; margin-top: 10px; }
+    .btn:hover { filter: brightness(0.95); }
+    .btn-whatsapp { background: #25d366; }
+    .resultado-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 8px; margin-top: 16px; display: none; }
+    .resultado-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+    .resultado-total { font-size: 1.15rem; font-weight: bold; color: var(--primary); border-top: 1px dashed #93c5fd; padding-top: 8px; margin-top: 8px; }
+    .toast { display: none; background: #dcfce7; color: var(--success); padding: 12px; border-radius: 8px; margin-top: 12px; font-weight: 600; text-align: center; border: 1px solid #86efac; }
+    footer { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>DAJE Atende</h1>
+      <p>Simulador de Orçamento & Triagem de Instalação de Pisos (Jardim Tremembé)</p>
+    </header>
+
+    <!-- Formulário do Cliente -->
+    <div class="card">
+      <h2>1. Simulação Rápida de Orçamento (com Margem Técnica)</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="largura">Largura do Cômodo (m)</label>
+          <input type="number" id="largura" step="0.1" placeholder="Ex: 4.0" oninput="calcular()">
+        </div>
+        <div class="form-group">
+          <label for="comprimento">Comprimento do Cômodo (m)</label>
+          <input type="number" id="comprimento" step="0.1" placeholder="Ex: 5.0" oninput="calcular()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="tipo_piso">Tipo de Revestimento</label>
+        <select id="tipo_piso" onchange="calcular()">
+          <option value="Piso Vinílico">Piso Vinílico (Colado/Clicado)</option>
+          <option value="Piso Laminado">Piso Laminado Residencial</option>
+          <option value="Rodapé / Acabamento">Instalação de Rodapés</option>
+        </select>
+      </div>
+
+      <div id="resultado" class="resultado-box">
+        <div class="resultado-item">
+          <span>Área Líquida Medida:</span>
+          <span id="res_liquida">0,00 m²</span>
+        </div>
+        <div class="resultado-item">
+          <span>Margem Técnica de Quebra/Recorte (+10%):</span>
+          <span id="res_margem">0,00 m²</span>
+        </div>
+        <div class="resultado-item resultado-total">
+          <span>Metragem Recomendada para Compra:</span>
+          <span id="res_total">0,00 m²</span>
+        </div>
+        <button class="btn btn-whatsapp" onclick="enviarWhatsApp()">Solicitar Atendimento no WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- Módulo de Agendamento -->
+    <div class="card">
+      <h2>2. Agendamento de Visita Técnica Presencial</h2>
+      <div class="form-group">
+        <label for="cliente_nome">Nome Completo</label>
+        <input type="text" id="cliente_nome" placeholder="Digite seu nome">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="data_visita">Data Desejada</label>
+          <input type="date" id="data_visita">
+        </div>
+        <div class="form-group">
+          <label for="turno_visita">Turno de Preferência</label>
+          <select id="turno_visita">
+            <option value="Manhã (08h às 12h)">Manhã (08h às 12h)</option>
+            <option value="Tarde (13h às 17h)">Tarde (13h às 17h)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="agendarVisita()">Confirmar Agendamento de Visita</button>
+      <div id="aviso_agendamento" class="toast">Visita pré-agendada com sucesso! A equipe DAJE entrará em contato.</div>
+    </div>
+
+    <footer>
+      <p>DAJE Serviços • Mais de 10 anos de experiência • Jardim Tremembé, São Paulo - SP</p>
+      <p>Projeto de Extensão Universitária - Engenharia de Software</p>
+    </footer>
+  </div>
+
+  <script>
+    let areaTotalCompra = 0;
+
+    function calcular() {
+      const l = parseFloat(document.getElementById('largura').value) || 0;
+      const c = parseFloat(document.getElementById('comprimento').value) || 0;
+      const box = document.getElementById('resultado');
+
+      if (l > 0 && c > 0) {
+        const liquida = l * c;
+        const margem = liquida * 0.10;
+        areaTotalCompra = liquida + margem;
+
+        document.getElementById('res_liquida').innerText = liquida.toFixed(2).replace('.', ',') + " m²";
+        document.getElementById('res_margem').innerText = "+ " + margem.toFixed(2).replace('.', ',') + " m²";
+        document.getElementById('res_total').innerText = areaTotalCompra.toFixed(2).replace('.', ',') + " m²";
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function enviarWhatsApp() {
+      const tipo = document.getElementById('tipo_piso').value;
+      const texto = encodeURIComponent(`Olá, Delci! Fiz uma simulação pelo DAJE Atende para ${tipo}.\nÁrea total calculada com recortes: ${areaTotalCompra.toFixed(2)} m².\nGostaria de mais detalhes sobre o orçamento!`);
+      window.open(`[suspicious link removed]{texto}`, '_blank');
+    }
+
+    function agendarVisita() {
+      const nome = document.getElementById('cliente_nome').value;
+      if (!nome) {
+        alert("Por favor, preencha o seu nome.");
+        return;
+      }
+      const toast = document.getElementById('aviso_agendamento');
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    }
+  </script>
+</body>
+</html>
